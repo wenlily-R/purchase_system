@@ -362,10 +362,10 @@ def login_required(f):
     return wrap
 
 def can_manage_config():
-    """系统配置管理权限: 系统管理员 / 分管领导(敏感业务写操作如库存编辑/单据删除/撤回/系统设置)
+    """系统配置管理权限: 仅系统管理员(2026-12-03 权限收紧, 分管领导不再自动获得管理权)。
     或 sys_config.config_users 里指定的用户名(逗号分隔, 仅限非敏感的管理协作账号)。
     V11.201 收紧: 采购员等业务角色不再因在 config_users 而获得管理员级写权限。"""
-    if session.get('user_role') in ('系统管理员', '分管领导'):
+    if session.get('user_role') == '系统管理员':
         return True
     extra = cfg_get('config_users', '')
     return session.get('username') in [x.strip() for x in extra.split(',') if x.strip()]
