@@ -1960,7 +1960,7 @@ async function showOrder(ordid){
     <button class="btn btn-w btn-sm" onclick="printDoc('订单 ${esc(o.order_no)}','${esc(o.order_no)} | ${esc(o.item_name)} | ${esc(o.supplier)} | ¥${(o.total_amount||0).toFixed(0)} | ${esc(o.status)}')">🖨 打印</button>`;
   if(['待审批','审批通过','已签合同','已通过'].includes(o.status)&&!o.has_contract)
     btns+=`<button class="btn btn-p btn-sm" onclick="genContract(${ordid})">📄 生成采购合同</button>`;
-  if(['待审批','审批通过'].includes(o.status))
+  if(ME.can_config&&['待审批','审批通过'].includes(o.status))
     btns+=`<button class="btn btn-d btn-sm" onclick="voidDoc('/api/orders/${ordid}/void','订单')">作废</button>`;
   btns+=`<button class="btn btn-o btn-sm" style="color:#7c5cff" onclick="showChain('purchase_order',${ordid})">🔗 采购链路</button>`;
   btns+=`<button class="btn btn-o btn-sm" style="color:#e67e22;border-color:#e67e22" onclick="urgentRemind('purchase_order',${ordid})">⏰ 钉钉加急提醒</button>`;

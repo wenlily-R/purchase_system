@@ -7107,6 +7107,8 @@ def api_orders_execution_list():
 def api_admin_dept_prefix():
     """V11.254(需求): 部门单号前缀后台维护 — GET返回[部门名,当前生效前缀]; POST保存覆盖映射(sys_config.dept_prefix_map)
     新增部门/首字母重复冲突时, 管理员在此维护前缀(需求1②)"""
+    if request.method == 'POST' and not can_manage_config():
+        return jsonify({'error': '仅系统管理员可维护部门单号前缀'}), 403
     conn = db()
     if request.method == 'GET':
         _ov = {}
@@ -7508,6 +7510,7 @@ def api_read_notifications():
 # ── STATS ──
 # ============================================================
 @app.route('/api/reset-db', methods=['POST'])
+@admin_required
 def api_reset_db():
     conn = db()
     conn.executescript("""
@@ -18341,6 +18344,8 @@ def api_export():
 @app.route('/api/orders/<int:oid>/void', methods=['POST'])
 @login_required
 def api_void_order(oid):
+    if not can_manage_config():
+        return jsonify({'error': '仅系统管理员可作废订单'}), 403
     c = db(); c.execute("UPDATE purchase_orders SET status='已作废' WHERE id=?", (oid,)); c.commit(); c.close()
     log(session['user_name'], '作废订单', f'#{oid}')
     return jsonify({'success': True})
@@ -18348,6 +18353,8 @@ def api_void_order(oid):
 @app.route('/api/contracts/<int:cid>/void', methods=['POST'])
 @login_required
 def api_void_contract(cid):
+    if not can_manage_config():
+        return jsonify({'error': '仅系统管理员可作废合同'}), 403
     c = db(); c.execute("UPDATE contracts SET status='已作废' WHERE id=?", (cid,)); c.commit(); c.close()
     log(session['user_name'], '作废合同', f'#{cid}')
     return jsonify({'success': True})
@@ -18355,6 +18362,8 @@ def api_void_contract(cid):
 @app.route('/api/credits/<int:cid>/void', methods=['POST'])
 @login_required
 def api_void_credit(cid):
+    if not can_manage_config():
+        return jsonify({'error': '仅系统管理员可作废挂账'}), 403
     c = db(); c.execute("UPDATE credit_notes SET status='已作废' WHERE id=?", (cid,)); c.commit(); c.close()
     log(session['user_name'], '作废挂账', f'#{cid}')
     return jsonify({'success': True})
